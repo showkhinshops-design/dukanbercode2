@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>সৌখিন শপস্ — প্রিমিয়াম POS ও স্টিকার অ্যাপ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style id="dynamicPageStyle">@page { size: A4; margin: 8mm; }</style>
+<style>
+  :root {
+    --bg: #f1f5f9; --surface: #ffffff; --ink: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --navy: #0b1220; --navy-2: #162238; --primary: #2563eb;
+    --accent: #f59e0b; --green: #059669; --red: #dc2626; --purple: #7c3aed;
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.1);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; flex-direction: column; }
+  .topbar {
+    position: sticky; top: 0; z-index: 120;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #fff; padding: 12px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 6px 22px rgba(11, 18, 32, 0.22);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb 0%, #f59e0b 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 20px; color: #fff; overflow: hidden; flex-shrink: 0;
+  }
+  .brand-badge img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 2px; display: none; }
+  .brand-title { font-size: 18px; font-weight: 700; line-height: 1.15; }
+  .brand-sub { font-size: 11.5px; color: #cbd5e1; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill-live {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3);
+    padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
+  }
+  .pill-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .nav-pills button {
+    border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.06); color: #e2e8f0;
+    padding: 6px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .nav-pills button.active { background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%); color: #fff; border-color: transparent; }
+  .shell { max-width: 1120px; width: 100%; margin: 18px auto 64px; padding: 0 12px; display: flex; flex-direction: column; gap: 15px; }
+  .tab-section { display: none; flex-direction: column; gap: 15px; }
+  .tab-section.active { display: flex; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 12px; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .card-title { font-size: 16.5px; font-weight: 700; color: var(--ink); }
+  .card-desc { font-size: 12px; color: var(--muted); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .kpi { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--line); border-radius: 13px; padding: 15px; position: relative; overflow: hidden; }
+  .kpi::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5px; background: var(--primary); }
+  .kpi.green::after { background: var(--green); }
+  .kpi.red::after { background: var(--red); }
+  .kpi.purple::after { background: var(--purple); }
+  .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .kpi-value { font-size: 24px; font-weight: 700; color: var(--ink); margin-top: 5px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: #334155; }
+  .field.inline { flex-direction: row; align-items: center; }
+  input[type="text"], input[type="number"], select, textarea { padding: 8px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; color: var(--ink); background: #fff; outline: none; }
+  input[type="file"] { display: none; }
+  .btn { border: none; padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+  .btn-primary { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #fff; }
+  .btn-green { background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #fff; }
+  .btn-teal { background: #0f766e; color: #fff; }
+  .btn-purple { background: #7c3aed; color: #fff; }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-soft { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+  .btn-amber-soft { background: #fef3c7; color: #92400e; }
+  .btn-red-soft { background: #fee2e2; color: #b91c1c; }
+  .btn-red { background: #dc2626; color: #fff; }
+  .btn-sky-soft { background: #e0f2fe; color: #0369a1; }
+  .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 7px; }
+  .table-wrap { overflow-x: auto; max-height: 410px; overflow-y: auto; border: 1px solid var(--line); border-radius: 11px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  th { background: #f8fafc; font-weight: 700; color: #334155; position: sticky; top: 0; z-index: 2; }
+  .empty { text-align: center; color: var(--muted); padding: 20px; }
+  .thumb { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); background: #f8fafc; }
+  .photo-box { width: 92px; height: 92px; border-radius: 12px; border: 1.5px dashed #94a3b8; background: #f8fafc; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 11.5px; color: var(--muted); text-align: center; }
+  .photo-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .scan-banner { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; border-radius: 10px; padding: 10px 12px; display: none; flex-direction: column; gap: 6px; font-size: 13px; }
+
+  /* 38x25mm Thermal Sticker */
+  .sticker-stage { display: flex; justify-content: center; align-items: center; padding: 22px; background: radial-gradient(circle at center, #ffffff 0%, #e2e8f0 100%); border: 1px dashed #94a3b8; border-radius: 13px; }
+  .sticker { width: 33mm; height: 20mm; background: #ffffff; border: 0.35mm solid #000000; border-radius: 1.4mm; display: flex; align-items: stretch; overflow: hidden; color: #000000; box-shadow: 0 10px 26px rgba(0,0,0,0.18); flex-shrink: 0; }
+  .sticker .left { width: 28%; border-right: 0.25mm solid #000000; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0.7mm 0.4mm; flex-shrink: 0; }
+  .sticker .logo-img { width: 85%; max-height: 55%; object-fit: contain; display: none; filter: grayscale(100%) contrast(1.8); }
+  .sticker .logo-fallback { display: block; font-family: Arial, sans-serif; font-size: 16pt; font-weight: 900; line-height: 1; }
+  .sticker .shop { font-size: 4.8pt; font-weight: 700; line-height: 1.08; margin-top: 0.7mm; text-align: center; white-space: nowrap; }
+  .sticker .right { flex: 1; min-width: 0; padding: 0.7mm 1.1mm 0.6mm 1.1mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .sticker .product { font-size: 5.9pt; font-weight: 700; line-height: 1.06; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 0.2mm solid #000; padding-bottom: 0.2mm; }
+  .sticker .price { text-align: center; font-size: 19pt; font-weight: 700; line-height: 0.94; letter-spacing: -0.5px; white-space: nowrap; overflow: hidden; }
+  .sticker .barcode-wrap { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 100%; }
+  #barcode { width: 100%; height: 5.5mm; display: block; }
+  .sticker .number { font-family: Arial, sans-serif; font-size: 5pt; font-weight: 700; letter-spacing: 0.5px; line-height: 1; margin-top: 0.15mm; text-align: center; }
+
+  /* Premium Memo & Ledger Sheet */
+  .sheet { background: #fff; border: 1.5px solid #0f172a; border-radius: 12px; padding: 20px; color: #000; }
+  .sheet-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid #0b1220; padding-bottom: 10px; margin-bottom: 12px; }
+  .sheet-shop { font-size: 22px; font-weight: 700; color: #0b1220; }
+  .sheet-addr { font-size: 12.5px; color: #334155; line-height: 1.35; }
+  .sheet-meta { font-size: 12.5px; text-align: right; line-height: 1.4; }
+  .summary-box { display: flex; justify-content: flex-end; margin-top: 12px; }
+  .summary-box table { width: 260px; border: 1px solid #cbd5e1; }
+  .summary-box td { padding: 6px 8px; }
+  .sig-row { margin-top: 28px; display: flex; justify-content: space-between; font-size: 12px; }
+  .sig { border-top: 1px solid #000; padding-top: 4px; min-width: 130px; text-align: center; }
+
+  /* 58mm Thermal Receipt Mode */
+  .sheet.thermal-58 { width: 58mm; max-width: 58mm; margin: 0 auto; padding: 2mm 2mm; border: 1px dashed #64748b; border-radius: 0; font-size: 8.5pt; overflow: hidden; box-sizing: border-box; }
+  .sheet.thermal-58 > div:first-child { padding: 6px 6px !important; gap: 6px !important; border-radius: 4px !important; margin-bottom: 4px !important; }
+  .sheet.thermal-58 > div:first-child > div:first-child { width: 28px !important; height: 28px !important; border-radius: 4px !important; }
+  .sheet.thermal-58 > div:first-child > div:first-child svg { width: 24px !important; height: 24px !important; }
+  .sheet.thermal-58 > div:nth-child(2) { padding: 3px 4px !important; font-size: 6.5pt !important; justify-content: center !important; text-align: center !important; margin-bottom: 4px !important; }
+  .sheet.thermal-58 .sheet-head { flex-direction: column; text-align: center; gap: 2px; border-bottom: 1px dashed #000; padding-bottom: 4px; margin-bottom: 4px; }
+  .sheet.thermal-58 .sheet-shop { font-size: 11.5pt !important; }
+  .sheet.thermal-58 .sheet-addr, .sheet.thermal-58 .sheet-meta { font-size: 6.8pt !important; text-align: center !important; }
+  .sheet.thermal-58 table { width: 100% !important; font-size: 6.8pt !important; table-layout: fixed; word-wrap: break-word; }
+  .sheet.thermal-58 th, .sheet.thermal-58 td { padding: 2px 2px !important; border: 0.5px solid #999 !important; font-size: 6.8pt !important; }
+  .sheet.thermal-58 th:nth-child(1), .sheet.thermal-58 td:nth-child(1) { width: 8%; text-align: center; }
+  .sheet.thermal-58 th:nth-child(2), .sheet.thermal-58 td:nth-child(2) { width: 42%; }
+  .sheet.thermal-58 th:nth-child(3), .sheet.thermal-58 td:nth-child(3) { width: 18%; text-align: right; }
+  .sheet.thermal-58 th:nth-child(4), .sheet.thermal-58 td:nth-child(4) { width: 12%; text-align: center; }
+  .sheet.thermal-58 th:nth-child(5), .sheet.thermal-58 td:nth-child(5) { width: 20%; text-align: right; }
+  .sheet.thermal-58 .summary-box { margin-top: 6px; }
+  .sheet.thermal-58 .summary-box table { width: 100% !important; border: 1px solid #000 !important; table-layout: auto !important; }
+  .sheet.thermal-58 .summary-box td { padding: 2px 4px !important; font-size: 7.5pt !important; }
+  .sheet.thermal-58 .sig-row { margin-top: 12px !important; font-size: 6.5pt !important; }
+  .sheet.thermal-58 .sig { min-width: 50px !important; }
+
+  #scannerWrap { display: none; flex-direction: column; align-items: center; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; gap: 8px; }
+  #reader { width: 100%; max-width: 340px; }
+  .logo-preview { width: 62px; height: 62px; border-radius: 11px; border: 1px solid var(--line); background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .logo-preview img { max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; display: none; z-index: 999; box-shadow: var(--shadow-md); }
+  #toast.err { background: var(--red); }
+
+  @media print {
+    html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+    .topbar, #toast, .no-print { display: none !important; }
+    .shell { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+    .tab-section { display: none !important; }
+    .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    body.print-memo #tab-memo, body.print-ledger #tab-ledger, body.print-sticker #tab-sticker { display: flex !important; }
+    body.print-memo .sheet, body.print-ledger .sheet { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    body.print-memo .sheet.thermal-58 { width: 54mm !important; max-width: 54mm !important; margin: 0 !important; padding: 1mm !important; border: none !important; }
+    body.print-sticker .sticker-stage { border: none !important; padding: 0 !important; margin: 0 !important; background: #fff !important; justify-content: flex-start !important; align-items: flex-start !important; width: 100% !important; height: 100% !important; }
+    body.print-sticker .sticker { box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; box-sizing: border-box !important; overflow: hidden !important; page-break-inside: avoid !important; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge"><img id="hdrLogo" alt="Logo"><span id="hdrFallback">S</span></div>
+    <div>
+      <div class="brand-title" id="hdrShopName">Showkhin Shop's</div>
+      <div class="brand-sub"><span id="hdrShopAddr">BSCIC Match Factory Mor, Sopura, Boalia, Rajshahi</span><span class="pill-live">Offline Ready</span></div>
+    </div>
+  </div>
+  <nav class="nav-pills" id="mainNav">
+    <button type="button" data-tab="dashboard" class="active">Dashboard</button>
+    <button type="button" data-tab="products">Products</button>
+    <button type="button" data-tab="add-product">Add / Edit</button>
+    <button type="button" data-tab="memo">Memo</button>
+    <button type="button" data-tab="ledger">Ledger</button>
+    <button type="button" data-tab="sticker">Sticker</button>
+    <button type="button" data-tab="settings">Settings</button>
+  </nav>
+</header>
+
+<main class="shell">
+  <!-- 1. Dashboard -->
+  <section id="tab-dashboard" class="tab-section active">
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">ড্যাশবোর্ড ওভারভিউ</div><div class="card-desc" id="dashDate"></div></div>
+        <div class="row">
+          <button type="button" class="btn btn-primary" onclick="switchTab('memo')">+ নতুন মেমো</button>
+          <button type="button" class="btn btn-soft" onclick="startAddProduct()">+ নতুন পণ্য</button>
+          <button type="button" class="btn btn-teal" onclick="switchTab('sticker');startScanner();">ক্যামেরা স্ক্যান</button>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-label">মোট পণ্য</div><div class="kpi-value" id="statProducts">0</div></div>
+        <div class="kpi green"><div class="kpi-label">মোট মেমো বিক্রি</div><div class="kpi-value" id="statSales">৳ 0</div></div>
+        <div class="kpi red"><div class="kpi-label">ক্রেতার মোট বকেয়া</div><div class="kpi-value" id="statDue">৳ 0</div></div>
+        <div class="kpi purple"><div class="kpi-label">মোট ক্রেতা</div><div class="kpi-value" id="statCustomers">0</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">সাম্প্রতিক মেমোসমূহ</div>
+        <button type="button" class="btn btn-soft btn-sm" onclick="exportFullBackup()">ব্যাকআপ নিন</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>মেমো নং</th><th>তারিখ</th><th>ক্রেতা</th><th>মোট</th><th>জমা</th><th>বকেয়া</th></tr></thead>
+          <tbody id="recentMemoBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Products -->
+  <section id="tab-products" class="tab-section">
+    <div class="card">
+      <div class="card-head">
+        <div><div class="card-title">পণ্য তালিকা (<span id="listCount">0</span>)</div><div class="card-desc">ছবি, সার্চ, এডিট, স্টিকার প্রিন্ট ও JSON/CSV ব্যাকআপ</div></div>
+        <div class="row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="startAddProduct()">+ পণ্য যোগ</button>
+          <button type="button" class="btn btn-teal btn-sm" onclick="startProdScanner()">তালিকা স্ক্যান</button>
+          <label for="importJsonFile" class="btn btn-soft btn-sm">JSON ইমপোর্ট</label><input id="importJsonFile" type="file" accept=".json,application/json,text/plain,*/*">
+          <button type="button" class="btn btn-purple btn-sm" onclick="exportJSON()">JSON</button>
+          <label for="importCsvFile" class="btn btn-soft btn-sm">CSV ইমপোর্ট</label><input id="importCsvFile" type="file" accept=".csv,text/csv,text/plain,*/*">
+          <button type="button" class="btn btn-green btn-sm" onclick="exportCSV()">CSV</button>
+        </div>
+      </div>
+      <div id="prodScannerWrap" style="display:none;flex-direction:column;align-items:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;gap:8px;">
+        <div id="prodReader" style="width:100%;max-width:340px;"></div>
+        <button type="button" class="btn btn-red-soft btn-sm" onclick="stopProdScanner()">তালিকার স্ক্যান বন্ধ করুন</button>
+      </div>
+      <div class="row">
+        <input id="searchInput" type="text" placeholder="পণ্যের নাম বা বারকোড লিখে খুঁজুন..." style="flex:1;min-width:200px;" oninput="renderProducts()">
+        <button type="button" class="btn btn-teal" onclick="startProdScanner()">ক্যামেরায় স্ক্যান</button>
+        <button type="button" class="btn btn-soft" onclick="document.getElementById('searchInput').value='';renderProducts();stopProdScanner();">ক্লিয়ার</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ছবি</th><th>পণ্যের নাম</th><th>ক্রয়</th><th>বিক্রয়</th><th>বারকোড</th><th>অ্যাকশন</th></tr></thead>
+          <tbody id="productTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Add / Edit Product with Photo Upload -->
+  <section id="tab-add-product" class="tab-section">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" id="productFormTitle">নতুন পণ্য যোগ করুন</div>
+        <button type="button" class="btn btn-soft btn-sm" onclick="switchTab('products')">তালিকায় ফিরুন</button>
+      </div>
+      <div class="row" style="align-items:flex-start;">
+        <div class="photo-box"><img id="pPhotoPreview" alt="product"><span id="pPhotoText">পণ্যের ছবি<br>নেই</span></div>
+        <div class="row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+          <label for="pPhotoInput" class="btn btn-teal btn-sm">ক্যামেরা / গ্যালারি থেকে ছবি দিন</label>
+          <input id="pPhotoInput" type="file" accept="image/*" capture="environment">
+          <button type="button" class="btn btn-red-soft btn-sm" onclick="clearProductPhoto()">ছবি বাদ দিন</button>
+        </div>
+      </div>
+      <div class="row">
+        <label class="field" style="flex:1;min-width:190px;">পণ্যের নাম<input id="pName" type="text" placeholder="যেমন: ইউএসবি ক্যাবল"></label>
+        <label class="field">ক্রয় মূল্য (৳)<input id="pBuy" type="number" step="any" placeholder="0" style="width:120px;"></label>
+        <label class="field">বিক্রয় মূল্য (৳)<input id="pSell" type="number" step="any" placeholder="0" style="width:120px;"></label>
+        <label class="field">বারকোড<input id="pCode" type="text" placeholder="890..." style="width:170px;" onkeydown="if(event.key==='Enter')saveProduct();"></label>
+        <label class="field">&nbsp;<button type="button" class="btn btn-navy" onclick="generateAutoBarcode('pCode')">অটো কোড</button></label>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-primary" id="pSaveBtn" onclick="saveProduct()">পণ্য সেভ করুন</button>
+        <button type="button" class="btn btn-soft" onclick="resetProductForm()">ফর্ম ক্লিয়ার</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Memo / Invoice (A4, A5, A6, 58mm) -->
+  <section id="tab-memo" class="tab-section">
+    <div class="card no-print">
+      <div class="card-head">
+        <div class="card-title">প্রিমিয়াম মেমো / ইনভয়েস</div>
+        <div class="row">
+          <label class="field inline">পেপার:
+            <select id="memoPaperSize" onchange="renderMemoPreview()">
+              <option value="A4">A4</option>
+              <option value="A5">A5</option>
+              <option value="A6">A6</option>
+              <option value="58mm">58mm থার্মাল</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-green" onclick="saveAndPrintMemo()">সেভ ও প্রিন্ট</button>
+          <button type="button" class="btn btn-soft" onclick="clearCurrentMemo()">নতুন মেমো</button>
+        </div>
+      </div>
+      <div class="row">
+        <select id="memoProductSelect" style="flex:1;min-width:200px;"></select>
+        <label class="field inline">পরিমাণ:<input id="memoQty" type="number" value="1" min="1" style="width:74px;"></label>
+        <label class="field inline">দর:<input id="memoCustomPrice" type="number" step="any" placeholder="অটো" style="width:94px;"></label>
+        <button type="button" class="btn btn-primary" onclick="addMemoItem()">+ যোগ</button>
+      </div>
+      <div class="row">
+        <input id="memoCustomerName" type="text" placeholder="ক্রেতার নাম" list="customerDatalist" style="width:180px;" oninput="renderMemoPreview()">
+        <datalist id="customerDatalist"></datalist>
+        <input id="memoCustomerPhone" type="text" placeholder="মোবাইল নম্বর" style="width:145px;" oninput="renderMemoPreview()">
+        <label class="field inline">ছাড়:<input id="memoDiscount" type="number" step="any" value="0" style="width:90px;" oninput="renderMemoPreview()"></label>
+        <label class="field inline">জমা:<input id="memoPaid" type="number" step="any" value="0" style="width:100px;" oninput="renderMemoPreview()"></label>
+      </div>
+    </div>
+    <div class="sheet" id="memoSheet">
+      <div style="background:linear-gradient(135deg,#0b1220 0%,#1e3a8a 100%);color:#fff;border-radius:9px;padding:12px 15px;display:flex;align-items:center;gap:12px;border-bottom:3.5px solid #f59e0b;margin-bottom:8px;">
+        <div style="width:52px;height:52px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="44" height="44"><polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="#ffffff"/><path d="M50 14 L82 32 L72 40 L50 27 L32 37 L32 50 L68 70 L68 80 L22 54 L22 32 Z" fill="#f59e0b"/><path d="M78 46 L78 68 L50 86 L18 68 L28 60 L50 73 L68 63 L68 50 L32 30 L32 20 Z" fill="#475569"/></svg></div>
+        <div style="flex:1;min-width:0;">
+          <div class="sheet-shop" id="memoShopName" style="color:#fff;font-size:20px;line-height:1.1;">Showkhin Shop's</div>
+          <div style="font-size:11.5px;color:#fde68a;font-weight:600;margin-top:2px;">Proprietor: Md Shahin Pramanik</div>
+          <div class="sheet-addr" id="memoShopAddr" style="color:#e2e8f0;font-size:11px;margin-top:1px;">BSCIC Match Factory Mor, Sopura, Boalia, Rajshahi</div>
+        </div>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;font-weight:600;margin-bottom:10px;">
+        <span>All kinds of Mobile Accessories, Photo Print, Computer Compose, Photocopy etc.</span>
+        <span id="memoShopPhone" style="color:#1d4ed8;font-weight:700;white-space:nowrap;">Mob: 01711-026360, 01740-562181</span>
+      </div>
+      <div class="sheet-head" style="padding-bottom:8px;margin-bottom:10px;border-bottom:1.5px solid #0f172a;">
+        <div style="font-size:12.5px;line-height:1.5;">
+          <div><b>Ref. / ক্রেতা:</b> <span id="memoCustDisplay">সাধারণ ক্রেতা</span></div>
+          <div id="memoCustPhoneDisplay" style="color:#334155;"></div>
+        </div>
+        <div class="sheet-meta">
+          <div><b>মেমো নং:</b> <span id="memoNoDisplay">INV-001</span></div>
+          <div><b>তারিখ:</b> <span id="memoDateDisplay"></span></div>
+        </div>
+      </div>
+      <table style="border-collapse:collapse;width:100%;margin-top:6px;">
+        <thead><tr style="background:linear-gradient(135deg,#0b1220 0%,#1e3a8a 100%);color:#ffffff;"><th style="padding:8px 10px;border:1px solid #1e3a8a;color:#fff;background:transparent;">#</th><th style="padding:8px 10px;border:1px solid #1e3a8a;color:#fff;background:transparent;">পণ্যের বিবরণ</th><th style="padding:8px 10px;border:1px solid #1e3a8a;color:#fff;background:transparent;">দর</th><th style="padding:8px 10px;border:1px solid #1e3a8a;color:#fff;background:transparent;">পরিমাণ</th><th style="padding:8px 10px;border:1px solid #1e3a8a;color:#fff;background:transparent;">মোট</th><th class="no-print" style="padding:8px 10px;border:1px solid #1e3a8a;color:#fff;background:transparent;">বাদ</th></tr></thead>
+        <tbody id="memoItemsBody"></tbody>
+      </table>
+      <div class="summary-box">
+        <table style="border:1.5px solid #1e3a8a;border-radius:8px;overflow:hidden;border-collapse:collapse;">
+          <tr style="background:#f8fafc;"><td>সাব-টোটাল</td><td style="text-align:right;font-weight:600;">৳ <span id="memoSubtotal">0</span></td></tr>
+          <tr style="background:#ffffff;"><td>ছাড়</td><td style="text-align:right;color:#d97706;font-weight:600;">৳ <span id="memoDiscountDisplay">0</span></td></tr>
+          <tr style="background:linear-gradient(135deg,#0b1220 0%,#1e3a8a 100%);color:#ffffff;"><td><b>সর্বমোট</b></td><td style="text-align:right;"><b>৳ <span id="memoTotal">0</span></b></td></tr>
+          <tr style="background:#ecfdf5;color:#065f46;"><td>জমা</td><td style="text-align:right;font-weight:700;">৳ <span id="memoPaidDisplay">0</span></td></tr>
+          <tr style="background:#fef2f2;color:#b91c1c;"><td><b>বকেয়া</b></td><td style="text-align:right;"><b>৳ <span id="memoDue">0</span></b></td></tr>
+        </table>
+      </div>
+      <div class="sig-row" style="margin-top:26px;"><div class="sig" style="border-top:1.5px solid #1e3a8a;color:#0b1220;font-weight:700;">ক্রেতার স্বাক্ষর</div><div class="sig" style="border-top:1.5px solid #f59e0b;color:#0b1220;font-weight:700;">বিক্রেতার স্বাক্ষর</div></div>
+      <div style="margin-top:14px;padding:6px 12px;border-radius:6px;background:linear-gradient(135deg,#f8fafc 0%,#eff6ff 100%);border-left:4px solid #f59e0b;font-size:11px;color:#334155;text-align:center;">
+        <b>Showkhin Shop's</b> — আমাদের দোকান থেকে কেনাকাটা করার জন্য ধন্যবাদ! | Mob: 01711-026360, 01740-562181
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Customer Ledger -->
+  <section id="tab-ledger" class="tab-section">
+    <div class="card no-print">
+      <div class="card-head">
+        <div class="card-title">ক্রেতা লেজার (বাকি-জমা খাতা)</div>
+        <button type="button" class="btn btn-green" onclick="printLedgerPDF()">PDF / প্রিন্ট</button>
+      </div>
+      <div class="row">
+        <select id="ledgerCustomerSelect" onchange="renderLedger()" style="min-width:190px;"></select>
+        <input id="newCustName" type="text" placeholder="নতুন ক্রেতার নাম" style="width:165px;">
+        <input id="newCustPhone" type="text" placeholder="মোবাইল" style="width:140px;">
+        <button type="button" class="btn btn-primary" onclick="addCustomer()">+ ক্রেতা যোগ</button>
+      </div>
+      <div class="row" style="background:#f8fafc;padding:12px;border-radius:12px;border:1px solid var(--line);">
+        <select id="txType">
+          <option value="due">বাকি (বিক্রি)</option>
+          <option value="paid">জমা (পরিশোধ)</option>
+        </select>
+        <input id="txAmount" type="number" step="any" placeholder="টাকার পরিমাণ" style="width:130px;">
+        <input id="txNote" type="text" placeholder="বিবরণ (ঐচ্ছিক)" style="flex:1;min-width:160px;">
+        <button type="button" class="btn btn-navy" onclick="addLedgerTransaction()">এন্ট্রি করুন</button>
+      </div>
+    </div>
+    <div class="sheet" id="ledgerSheet">
+      <div style="background:linear-gradient(135deg,#0b1220 0%,#1e3a8a 100%);color:#fff;border-radius:9px;padding:12px 15px;display:flex;align-items:center;gap:12px;border-bottom:3.5px solid #f59e0b;margin-bottom:8px;">
+        <div style="width:52px;height:52px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="44" height="44"><polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="#ffffff"/><path d="M50 14 L82 32 L72 40 L50 27 L32 37 L32 50 L68 70 L68 80 L22 54 L22 32 Z" fill="#f59e0b"/><path d="M78 46 L78 68 L50 86 L18 68 L28 60 L50 73 L68 63 L68 50 L32 30 L32 20 Z" fill="#475569"/></svg></div>
+        <div style="flex:1;min-width:0;">
+          <div class="sheet-shop" id="ledgerShopName" style="color:#fff;font-size:20px;line-height:1.1;">Showkhin Shop's</div>
+          <div style="font-size:11.5px;color:#fde68a;font-weight:600;margin-top:2px;">Proprietor: Md Shahin Pramanik</div>
+          <div class="sheet-addr" id="ledgerShopAddr" style="color:#e2e8f0;font-size:11px;margin-top:1px;">BSCIC Match Factory Mor, Sopura, Boalia, Rajshahi</div>
+        </div>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11px;font-weight:600;margin-bottom:10px;">
+        <span>All kinds of Mobile Accessories, Photo Print, Computer Compose, Photocopy etc.</span>
+        <span style="color:#1d4ed8;font-weight:700;white-space:nowrap;">Mob: 01711-026360, 01740-562181</span>
+      </div>
+      <div class="sheet-head" style="padding-bottom:8px;margin-bottom:10px;border-bottom:1.5px solid #0f172a;">
+        <div style="font-size:12.5px;line-height:1.5;">
+          <div><b>ক্রেতা:</b> <span id="ledgerCustName">-</span></div>
+          <div><b>মোবাইল:</b> <span id="ledgerCustPhone">-</span></div>
+        </div>
+        <div class="sheet-meta">
+          <div><b>বাকি খাতা (Due Ledger)</b></div>
+          <div><b>মোট বকেয়া:</b> <span id="ledgerCustBalance" style="color:#dc2626;font-weight:700;">৳ 0</span></div>
+        </div>
+      </div>
+      <table style="border-collapse:collapse;width:100%;margin-top:6px;">
+        <thead><tr style="background:linear-gradient(135deg,#0b1220 0%,#1e3a8a 100%);color:#ffffff;"><th style="padding:8px 10px;border:1px solid #1e3a8a;color:#fff;background:transparent;">তারিখ</th><th style="padding:8px 10px;border:1px solid #1e3a8a;color:#fff;background:transparent;">বিবরণ</th><th style="padding:8px 10px;border:1px solid #1e3a8a;color:#fff;background:transparent;">ধরন</th><th style="padding:8px 10px;border:1px solid #1e3a8a;color:#fff;background:transparent;text-align:right;">টাকা</th><th class="no-print" style="padding:8px 10px;border:1px solid #1e3a8a;color:#fff;background:transparent;">মুছুন</th></tr></thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+      <div class="sig-row"><div class="sig">ক্রেতার স্বাক্ষর</div><div class="sig">বিক্রেতার স্বাক্ষর</div></div>
+    </div>
+  </section>
+
+  <!-- 6. Sticker & Scanner -->
+  <section id="tab-sticker" class="tab-section">
+    <div class="card no-print">
+      <div class="card-head">
+        <div><div class="card-title">৩৩×২০ মিমি থার্মাল স্টিকার ও ক্যামেরা স্ক্যানার</div><div class="card-desc">ছোট, পরিষ্কার ও সম্পূর্ণ দৃশ্যমান বারকোড</div></div>
+        <div class="row">
+          <button type="button" class="btn btn-teal" onclick="startScanner()">ক্যামেরা স্ক্যান</button>
+          <button type="button" class="btn btn-red-soft" onclick="stopScanner()">স্ক্যান বন্ধ</button>
+          <button type="button" class="btn btn-green" onclick="printSticker()">স্টিকার প্রিন্ট</button>
+        </div>
+      </div>
+      <div id="scannerWrap"><div id="reader"></div></div>
+      <div id="scanBanner" class="scan-banner">
+        <div><b>স্ক্যান সফল:</b> <span id="scanResultText"></span></div>
+      </div>
+      <div class="row">
+        <label class="field" style="flex:1;min-width:160px;">পণ্যের নাম<input id="stName" type="text" value="ইউএসবি ক্যাবল" oninput="renderSticker()"></label>
+        <label class="field">দাম (৳)<input id="stPrice" type="number" value="150" style="width:100px;" oninput="renderSticker()"></label>
+        <label class="field">বারকোড<input id="stCode" type="text" value="8901234567" style="width:155px;" oninput="renderSticker()"></label>
+        <label class="field">&nbsp;<button type="button" class="btn btn-navy" onclick="generateAutoBarcode('stCode');renderSticker();">অটো কোড</button></label>
+      </div>
+      <div class="row" style="background:#f8fafc;padding:10px 12px;border-radius:10px;border:1px solid var(--line);">
+        <label class="field" style="flex:1;min-width:120px;">স্টিকার চওড়া: <span id="lblStWidth">33</span>mm
+          <input id="stWidth" type="range" min="25" max="100" step="1" value="33" oninput="renderSticker()">
+        </label>
+        <label class="field" style="flex:1;min-width:120px;">স্টিকার উচ্চতা: <span id="lblStHeight">20</span>mm
+          <input id="stHeight" type="range" min="15" max="70" step="1" value="20" oninput="renderSticker()">
+        </label>
+        <label class="field" style="flex:1;min-width:120px;">নামের সাইজ: <span id="lblNameSize">6</span>pt
+          <input id="stNameSize" type="range" min="4.5" max="10" step="0.5" value="6" oninput="renderSticker()">
+        </label>
+        <label class="field" style="flex:1;min-width:120px;">দামের সাইজ: <span id="lblPriceSize">15</span>pt
+          <input id="stPriceSize" type="range" min="8" max="26" step="1" value="15" oninput="renderSticker()">
+        </label>
+        <label class="field" style="flex:1;min-width:120px;">বারকোড উচ্চতা: <span id="lblBcHeight">5.5</span>mm
+          <input id="stBcHeight" type="range" min="3.5" max="10" step="0.5" value="5.5" oninput="renderSticker()">
+        </label>
+        <label class="field" style="flex:1;min-width:120px;">বারকোড চওড়া: <span id="lblBcWidth">1.5</span>
+          <input id="stBcWidth" type="range" min="0.8" max="2.5" step="0.1" value="1.5" oninput="renderSticker()">
+        </label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sticker-stage">
+        <div class="sticker" id="stickerEl">
+          <div class="left">
+            <img id="stLogoImg" class="logo-img" alt="logo">
+            <div id="stLogoFallback" class="logo-fallback">S</div>
+            <div class="shop" id="stShopName">সৌখিন শপস্</div>
+          </div>
+          <div class="right">
+            <div class="product" id="stProduct">ইউএসবি ক্যাবল</div>
+            <div class="price" id="stPriceDisplay">৳150</div>
+            <div class="barcode-wrap">
+              <svg id="barcode"></svg>
+              <div class="number" id="stNumber">8901234567</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Settings & Backup -->
+  <section id="tab-settings" class="tab-section">
+    <div class="card">
+      <div class="card-head"><div class="card-title">দোকানের সেটিংস ও ঠিকানা</div></div>
+      <div class="row">
+        <div class="logo-preview"><img id="setLogoPreview" alt="logo"><span id="setLogoText">Logo</span></div>
+        <label for="logoUpload" class="btn btn-soft">লোগো আপলোড</label><input id="logoUpload" type="file" accept="image/*">
+        <button type="button" class="btn btn-red-soft btn-sm" onclick="removeLogo()">লোগো মুছুন</button>
+      </div>
+      <div class="row">
+        <label class="field" style="flex:1;min-width:200px;">দোকানের নাম<input id="setShopName" type="text" value="সৌখিন শপস্"></label>
+        <label class="field" style="flex:1;min-width:160px;">মোবাইল নম্বর<input id="setShopPhone" type="text" placeholder="017..."></label>
+      </div>
+      <div class="row">
+        <label class="field" style="flex:1;min-width:220px;">ঠিকানা লাইন ১<input id="setAddr1" type="text" value="বিসিক ম্যাচ ফ্যাক্টরী মোড়, সপুরা"></label>
+        <label class="field" style="flex:1;min-width:220px;">ঠিকানা লাইন ২<input id="setAddr2" type="text" value="বোয়ালিয়া, রাজশাহী"></label>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-primary" onclick="saveSettings()">সেটিংস সেভ করুন</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">সম্পূর্ণ ডেটা ব্যাকআপ ও রিস্টোর</div></div>
+      <div class="row">
+        <button type="button" class="btn btn-purple" onclick="exportFullBackup()">ব্যাকআপ এক্সপোর্ট (JSON)</button>
+        <label for="importFullBackupFile" class="btn btn-soft">ব্যাকআপ ইমপোর্ট (রিস্টোর)</label><input id="importFullBackupFile" type="file" accept=".json,application/json">
+        <button type="button" class="btn btn-red" onclick="clearAllData()">সব ডেটা মুছুন</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'saukheen_pos_v3';
+let state = {
+  settings: {
+    shopName: "Showkhin Shop's",
+    addr1: 'BSCIC Match Factory Mor, Sopura, Boalia, Rajshahi',
+    addr2: 'All kinds of Mobile Accessories, Photo Print, Computer Compose, Photocopy etc.',
+    phone: '01711-026360, 01740-562181',
+    logo: ''
+  },
+  products: [
+    { id: 1, name: 'ইউএসবি ক্যাবল', buy: 90, sell: 150, code: '890100101', photo: '' },
+    { id: 2, name: 'ফাস্ট চার্জার ২০ ওয়াট', buy: 260, sell: 380, code: '890100102', photo: '' },
+    { id: 3, name: 'ইয়ারফোন স্টেরিও', buy: 120, sell: 220, code: '890100103', photo: '' }
+  ],
+  customers: [],
+  memos: [],
+  currentMemo: [],
+  memoCounter: 1,
+  editingProductId: null
+};
+
+let pendingProductPhoto = '';
+let html5QrCode = null;
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved) state = Object.assign(state, saved);
+  } catch (e) {}
+}
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch (e) {
+    // Fallback: try saving without large base64 product photos so data is never lost
+    try {
+      const slim = JSON.parse(JSON.stringify(state));
+      if (Array.isArray(slim.products)) {
+        slim.products.forEach(p => { if (p.photo && p.photo.length > 50000) p.photo = ''; });
+      }
+      if (slim.settings && slim.settings.logo && slim.settings.logo.length > 100000) {
+        slim.settings.logo = '';
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+      showToast('স্টোরেজ পূর্ণ ছিল—বড় ছবি বাদে সব ডেটা সেভ হয়েছে!', true);
+      return true;
+    } catch (e2) {
+      showToast('সেভ হয়নি! ব্রাউজার স্টোরেজ পূর্ণ বা ব্লক করা আছে।', true);
+      return false;
+    }
+  }
+}
+function showToast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = isErr ? 'err' : '';
+  t.style.display = 'block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+}
+function fmtDate(d) {
+  return new Date(d).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+document.getElementById('mainNav').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-tab]');
+  if (btn) switchTab(btn.dataset.tab);
+});
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  const activeBtn = document.querySelector(`#mainNav button[data-tab="${tab}"]`);
+  if (activeBtn) activeBtn.classList.add('active');
+  if (tab !== 'sticker') stopScanner();
+  if (tab !== 'products') stopProdScanner();
+  if (tab === 'sticker') { if (!document.getElementById('stCode').value.trim()) generateAutoBarcode('stCode'); renderSticker(); }
+  if (tab === 'memo') renderMemoPreview();
+  if (tab === 'ledger') renderLedger();
+  if (tab === 'dashboard') renderDashboard();
+}
+
+function applySettingsToUI() {
+  const s = state.settings;
+  document.getElementById('hdrShopName').textContent = s.shopName;
+  document.getElementById('hdrShopAddr').textContent = s.addr1 + ', ' + s.addr2;
+  document.getElementById('memoShopName').textContent = s.shopName;
+  document.getElementById('memoShopAddr').innerHTML = s.addr1 + '<br>' + s.addr2;
+  document.getElementById('memoShopPhone').textContent = s.phone ? 'মোবাইল: ' + s.phone : '';
+  document.getElementById('ledgerShopName').textContent = s.shopName;
+  document.getElementById('ledgerShopAddr').innerHTML = s.addr1 + '<br>' + s.addr2;
+  document.getElementById('stShopName').textContent = s.shopName;
+  document.getElementById('setShopName').value = s.shopName;
+  document.getElementById('setAddr1').value = s.addr1;
+  document.getElementById('setAddr2').value = s.addr2;
+  document.getElementById('setShopPhone').value = s.phone || '';
+
+  const showLogo = !!s.logo;
+  ['hdrLogo', 'stLogoImg', 'setLogoPreview'].forEach(id => {
+    const img = document.getElementById(id);
+    if (showLogo) { img.src = s.logo; img.style.display = 'block'; }
+    else { img.style.display = 'none'; }
+  });
+  document.getElementById('hdrFallback').style.display = showLogo ? 'none' : 'block';
+  document.getElementById('stLogoFallback').style.display = showLogo ? 'none' : 'block';
+  document.getElementById('setLogoText').style.display = showLogo ? 'none' : 'block';
+}
+
+function saveSettings() {
+  state.settings.shopName = document.getElementById('setShopName').value.trim() || 'সৌখিন শপস্';
+  state.settings.addr1 = document.getElementById('setAddr1').value.trim();
+  state.settings.addr2 = document.getElementById('setAddr2').value.trim();
+  state.settings.phone = document.getElementById('setShopPhone').value.trim();
+  saveState();
+  applySettingsToUI();
+  showToast('সেটিংস সেভ হয়েছে');
+}
+
+document.getElementById('logoUpload').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  compressImageFile(file, 300, 0.8, (dataUrl) => {
+    state.settings.logo = dataUrl;
+    saveState();
+    applySettingsToUI();
+    showToast('লোগো আপডেট হয়েছে');
+  });
+});
+function removeLogo() {
+  state.settings.logo = '';
+  saveState();
+  applySettingsToUI();
+  showToast('লোগো মুছে ফেলা হয়েছে');
+}
+
+/* Image Compression Helper (prevents localStorage quota errors) */
+function compressImageFile(file, maxSize, quality, cb) {
+  const r = new FileReader();
+  r.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+      else if (h >= w && h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      cb(canvas.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => cb(r.result);
+    img.src = r.result;
+  };
+  r.readAsDataURL(file);
+}
+
+/* Product Photo Handling */
+document.getElementById('pPhotoInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  compressImageFile(file, 360, 0.72, (dataUrl) => {
+    pendingProductPhoto = dataUrl;
+    document.getElementById('pPhotoPreview').src = pendingProductPhoto;
+    document.getElementById('pPhotoPreview').style.display = 'block';
+    document.getElementById('pPhotoText').style.display = 'none';
+  });
+});
+function clearProductPhoto() {
+  pendingProductPhoto = '';
+  document.getElementById('pPhotoPreview').style.display = 'none';
+  document.getElementById('pPhotoText').style.display = 'block';
+  document.getElementById('pPhotoInput').value = '';
+}
+
+function getUniqueBarcode() {
+  const existing = new Set(state.products.map(p => String(p.code).trim()));
+  let code = '';
+  for (let i = 0; i < 50; i++) {
+    code = '890' + Math.floor(100000 + Math.random() * 900000);
+    if (!existing.has(code)) return code;
+  }
+  return '890' + String(Date.now()).slice(-6);
+}
+
+function generateAutoBarcode(targetId) {
+  document.getElementById(targetId).value = getUniqueBarcode();
+}
+
+function startAddProduct() {
+  state.editingProductId = null;
+  document.getElementById('productFormTitle').textContent = 'নতুন পণ্য যোগ করুন';
+  document.getElementById('pSaveBtn').textContent = 'পণ্য সেভ করুন';
+  resetProductForm();
+  generateAutoBarcode('pCode');
+  switchTab('add-product');
+}
+function resetProductForm() {
+  ['pName', 'pBuy', 'pSell'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('pCode').value = state.editingProductId ? '' : getUniqueBarcode();
+  clearProductPhoto();
+}
+function saveProduct() {
+  const name = document.getElementById('pName').value.trim();
+  const buy = Number(document.getElementById('pBuy').value) || 0;
+  const sell = Number(document.getElementById('pSell').value) || 0;
+  let code = document.getElementById('pCode').value.trim();
+  if (!name) return showToast('পণ্যের নাম লিখুন', true);
+  if (!code) code = getUniqueBarcode();
+
+  if (state.editingProductId) {
+    const p = state.products.find(x => x.id === state.editingProductId);
+    if (p) { p.name = name; p.buy = buy; p.sell = sell; p.code = code; p.photo = pendingProductPhoto; }
+    state.editingProductId = null;
+    showToast('পণ্য আপডেট হয়েছে');
+  } else {
+    state.products.unshift({ id: Date.now(), name, buy, sell, code, photo: pendingProductPhoto });
+    showToast('নতুন পণ্য যোগ হয়েছে');
+  }
+  if (saveState()) {
+    renderAll();
+    switchTab('products');
+  }
+}
+function editProduct(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  state.editingProductId = id;
+  document.getElementById('productFormTitle').textContent = 'পণ্য এডিট করুন';
+  document.getElementById('pSaveBtn').textContent = 'পরিবর্তন সেভ করুন';
+  document.getElementById('pName').value = p.name;
+  document.getElementById('pBuy').value = p.buy;
+  document.getElementById('pSell').value = p.sell;
+  document.getElementById('pCode').value = p.code;
+  pendingProductPhoto = p.photo || '';
+  if (pendingProductPhoto) {
+    document.getElementById('pPhotoPreview').src = pendingProductPhoto;
+    document.getElementById('pPhotoPreview').style.display = 'block';
+    document.getElementById('pPhotoText').style.display = 'none';
+  } else {
+    clearProductPhoto();
+  }
+  switchTab('add-product');
+}
+function deleteProduct(id) {
+  if (!confirm('এই পণ্যটি মুছে ফেলবেন?')) return;
+  state.products = state.products.filter(x => x.id !== id);
+  saveState();
+  renderAll();
+  showToast('পণ্য মুছে ফেলা হয়েছে');
+}
+function sendToSticker(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('stName').value = p.name;
+  document.getElementById('stPrice').value = p.sell;
+  document.getElementById('stCode').value = p.code;
+  switchTab('sticker');
+}
+
+function renderProducts() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  const filtered = state.products.filter(p => p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q));
+  document.getElementById('listCount').textContent = filtered.length;
+  const tbody = document.getElementById('productTableBody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">কোনো পণ্য পাওয়া যায়নি</td></tr>';
+  } else {
+    tbody.innerHTML = filtered.map(p => `
+      <tr>
+        <td>${p.photo ? `<img src="${p.photo}" class="thumb" alt="img">` : '<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:#94a3b8;">নেই</div>'}</td>
+        <td><b>${p.name}</b></td>
+        <td>৳ ${p.buy}</td>
+        <td><b>৳ ${p.sell}</b></td>
+        <td><code>${p.code}</code></td>
+        <td class="row">
+          <button class="btn btn-amber-soft btn-sm" onclick="editProduct(${p.id})">এডিট</button>
+          <button class="btn btn-sky-soft btn-sm" onclick="sendToSticker(${p.id})">স্টিকার</button>
+          <button class="btn btn-red-soft btn-sm" onclick="deleteProduct(${p.id})">মুছুন</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+  document.getElementById('memoProductSelect').innerHTML = state.products.map(p => `<option value="${p.id}">${p.name} — ৳${p.sell} (${p.code})</option>`).join('');
+}
+
+function renderSticker() {
+  const name = document.getElementById('stName').value || 'পণ্যের নাম';
+  const price = document.getElementById('stPrice').value || '0';
+  const code = (document.getElementById('stCode').value || '8901234567').trim();
+
+  const stW = document.getElementById('stWidth') ? document.getElementById('stWidth').value : 33;
+  const stH = document.getElementById('stHeight') ? document.getElementById('stHeight').value : 20;
+  const stickerEl = document.getElementById('stickerEl');
+  if (stickerEl) { stickerEl.style.width = stW + 'mm'; stickerEl.style.height = stH + 'mm'; }
+  if (document.getElementById('lblStWidth')) document.getElementById('lblStWidth').textContent = stW;
+  if (document.getElementById('lblStHeight')) document.getElementById('lblStHeight').textContent = stH;
+
+  const nameSize = document.getElementById('stNameSize') ? document.getElementById('stNameSize').value : 6;
+  const priceSize = document.getElementById('stPriceSize') ? document.getElementById('stPriceSize').value : 15;
+  const bcHeight = document.getElementById('stBcHeight') ? document.getElementById('stBcHeight').value : 5.5;
+  const bcWidth = document.getElementById('stBcWidth') ? document.getElementById('stBcWidth').value : 1.5;
+
+  if (document.getElementById('lblNameSize')) document.getElementById('lblNameSize').textContent = nameSize;
+  if (document.getElementById('lblPriceSize')) document.getElementById('lblPriceSize').textContent = priceSize;
+  if (document.getElementById('lblBcHeight')) document.getElementById('lblBcHeight').textContent = bcHeight;
+  if (document.getElementById('lblBcWidth')) document.getElementById('lblBcWidth').textContent = bcWidth;
+
+  const prodEl = document.getElementById('stProduct');
+  const priceEl = document.getElementById('stPriceDisplay');
+  const bcEl = document.getElementById('barcode');
+
+  prodEl.textContent = name;
+  prodEl.style.fontSize = nameSize + 'pt';
+  priceEl.textContent = '৳' + price;
+  priceEl.style.fontSize = priceSize + 'pt';
+  document.getElementById('stNumber').textContent = code;
+  bcEl.style.height = bcHeight + 'mm';
+
+  if (typeof JsBarcode === 'function') {
+    try {
+      JsBarcode('#barcode', code, {
+        format: 'CODE128',
+        width: parseFloat(bcWidth),
+        height: 36,
+        displayValue: false,
+        margin: 0
+      });
+    } catch (e) {}
+  }
+}
+function safePrint(mode, pageCss) {
+  document.getElementById('dynamicPageStyle').textContent = pageCss;
+  document.body.className = mode;
+  setTimeout(() => {
+    try {
+      window.print();
+    } catch (e) {
+      showToast('অ্যাপে প্রিন্ট ব্লক থাকলে "Chrome-এ ওপেন" করে প্রিন্ট করুন', true);
+    }
+  }, 150);
+}
+window.addEventListener('afterprint', () => { document.body.className = ''; });
+
+function printSticker() {
+  const stW = document.getElementById('stWidth') ? document.getElementById('stWidth').value : 33;
+  const stH = document.getElementById('stHeight') ? document.getElementById('stHeight').value : 20;
+  safePrint('print-sticker', `@page { size: ${stW}mm ${stH}mm; margin: 0mm; } body.print-sticker .sticker { width: ${stW}mm !important; height: ${stH}mm !important; max-width: ${stW}mm !important; max-height: ${stH}mm !important; }`);
+}
+
+function startScanner() {
+  document.getElementById('scannerWrap').style.display = 'flex';
+  if (typeof Html5Qrcode === 'undefined') return showToast('ক্যামেরা লাইব্রেরি লোড হয়নি (ইন্টারনেট চেক করুন)', true);
+  if (!html5QrCode) html5QrCode = new Html5Qrcode('reader');
+  html5QrCode.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, (decodedText) => {
+    document.getElementById('stCode').value = decodedText;
+    document.getElementById('scanResultText').textContent = decodedText;
+    document.getElementById('scanBanner').style.display = 'flex';
+    const found = state.products.find(p => p.code === decodedText);
+    if (found) {
+      document.getElementById('stName').value = found.name;
+      document.getElementById('stPrice').value = found.sell;
+      showToast('পাওয়া গেছে: ' + found.name);
+    } else {
+      showToast('বারকোড স্ক্যান হয়েছে: ' + decodedText);
+    }
+    renderSticker();
+    stopScanner();
+  }).catch(() => showToast('ক্যামেরা পারমিশন দিন বা HTTPS লিংকে ওপেন করুন', true));
+}
+let prodQrCode = null;
+function startProdScanner() {
+  stopScanner();
+  document.getElementById('prodScannerWrap').style.display = 'flex';
+  if (typeof Html5Qrcode === 'undefined') return showToast('ক্যামেরা লাইব্রেরি লোড হয়নি (ইন্টারনেট চেক করুন)', true);
+  if (!prodQrCode) prodQrCode = new Html5Qrcode('prodReader');
+  if (prodQrCode.isScanning) return;
+  prodQrCode.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, (decodedText) => {
+    const code = decodedText.trim();
+    document.getElementById('searchInput').value = code;
+    renderProducts();
+    const found = state.products.find(p => String(p.code).trim() === code);
+    stopProdScanner();
+    if (found) {
+      showToast('পাওয়া গেছে: ' + found.name);
+    } else {
+      if (confirm('এই বারকোড (' + code + ') তালিকায় নেই। নতুন পণ্য হিসেবে যোগ করবেন?')) {
+        startAddProduct();
+        document.getElementById('pCode').value = code;
+      }
+    }
+  }).catch(() => showToast('ক্যামেরা পারমিশন দিন বা HTTPS লিংকে ওপেন করুন', true));
+}
+function stopProdScanner() {
+  if (prodQrCode && prodQrCode.isScanning) {
+    prodQrCode.stop().catch(() => {});
+  }
+  const wrap = document.getElementById('prodScannerWrap');
+  if (wrap) wrap.style.display = 'none';
+}
+function stopScanner() {
+  if (html5QrCode && html5QrCode.isScanning) {
+    html5QrCode.stop().catch(() => {});
+  }
+  document.getElementById('scannerWrap').style.display = 'none';
+}
+
+function addMemoItem() {
+  const pid = Number(document.getElementById('memoProductSelect').value);
+  const qty = Number(document.getElementById('memoQty').value) || 1;
+  const custom = document.getElementById('memoCustomPrice').value;
+  const p = state.products.find(x => x.id === pid);
+  if (!p) return showToast('পণ্য নির্বাচন করুন', true);
+  const price = custom !== '' ? Number(custom) : p.sell;
+  state.currentMemo.push({ name: p.name, price, qty });
+  document.getElementById('memoCustomPrice').value = '';
+  document.getElementById('memoQty').value = 1;
+  renderMemoPreview();
+}
+function removeMemoItem(idx) {
+  state.currentMemo.splice(idx, 1);
+  renderMemoPreview();
+}
+function clearCurrentMemo() {
+  state.currentMemo = [];
+  document.getElementById('memoCustomerName').value = '';
+  document.getElementById('memoCustomerPhone').value = '';
+  document.getElementById('memoDiscount').value = 0;
+  document.getElementById('memoPaid').value = 0;
+  renderMemoPreview();
+}
+function renderMemoPreview() {
+  const paper = document.getElementById('memoPaperSize').value;
+  const sheet = document.getElementById('memoSheet');
+  if (paper === '58mm') sheet.classList.add('thermal-58');
+  else sheet.classList.remove('thermal-58');
+
+  document.getElementById('memoNoDisplay').textContent = 'INV-' + String(state.memoCounter).padStart(3, '0');
+  document.getElementById('memoDateDisplay').textContent = fmtDate(Date.now());
+  document.getElementById('memoCustDisplay').textContent = document.getElementById('memoCustomerName').value.trim() || 'সাধারণ ক্রেতা';
+  const ph = document.getElementById('memoCustomerPhone').value.trim();
+  document.getElementById('memoCustPhoneDisplay').textContent = ph ? 'মোবাইল: ' + ph : '';
+  const body = document.getElementById('memoItemsBody');
+  let sub = 0;
+  body.innerHTML = state.currentMemo.map((item, i) => {
+    const t = item.price * item.qty;
+    sub += t;
+    return `<tr><td>${i+1}</td><td>${item.name}</td><td>৳${item.price}</td><td>${item.qty}</td><td>৳${t}</td><td class="no-print"><button class="btn btn-red-soft btn-sm" onclick="removeMemoItem(${i})">×</button></td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="empty">কোনো পণ্য যোগ করা হয়নি</td></tr>';
+  const disc = Number(document.getElementById('memoDiscount').value) || 0;
+  const paid = Number(document.getElementById('memoPaid').value) || 0;
+  const total = Math.max(0, sub - disc);
+  const due = Math.max(0, total - paid);
+  document.getElementById('memoSubtotal').textContent = sub;
+  document.getElementById('memoDiscountDisplay').textContent = disc;
+  document.getElementById('memoTotal').textContent = total;
+  document.getElementById('memoPaidDisplay').textContent = paid;
+  document.getElementById('memoDue').textContent = due;
+}
+function saveAndPrintMemo() {
+  if (!state.currentMemo.length) return showToast('মেমোতে অন্তত একটি পণ্য যোগ করুন', true);
+  const sub = state.currentMemo.reduce((a, b) => a + b.price * b.qty, 0);
+  const disc = Number(document.getElementById('memoDiscount').value) || 0;
+  const total = Math.max(0, sub - disc);
+  const paid = Number(document.getElementById('memoPaid').value) || 0;
+  const due = Math.max(0, total - paid);
+  const custName = document.getElementById('memoCustomerName').value.trim() || 'সাধারণ ক্রেতা';
+  const custPhone = document.getElementById('memoCustomerPhone').value.trim();
+  const memoNo = 'INV-' + String(state.memoCounter).padStart(3, '0');
+  state.memos.unshift({ no: memoNo, date: Date.now(), customer: custName, phone: custPhone, total, paid, due, items: [...state.currentMemo] });
+  state.memoCounter++;
+
+  if (due > 0 && custName !== 'সাধারণ ক্রেতা') {
+    let c = state.customers.find(x => x.name === custName);
+    if (!c) { c = { id: Date.now(), name: custName, phone: custPhone, txs: [] }; state.customers.push(c); }
+    c.txs.unshift({ id: Date.now() + 1, date: Date.now(), type: 'due', amount: due, note: 'মেমো নং: ' + memoNo });
+  }
+  saveState();
+  renderAll();
+  const paper = document.getElementById('memoPaperSize').value;
+  safePrint('print-memo', paper === '58mm' ? '@page { size: 58mm auto; margin: 0mm; }' : `@page { size: ${paper}; margin: 8mm; }`);
+}
+
+function addCustomer() {
+  const name = document.getElementById('newCustName').value.trim();
+  const phone = document.getElementById('newCustPhone').value.trim();
+  if (!name) return showToast('ক্রেতার নাম লিখুন', true);
+  const c = { id: Date.now(), name, phone, txs: [] };
+  state.customers.push(c);
+  document.getElementById('newCustName').value = '';
+  document.getElementById('newCustPhone').value = '';
+  saveState();
+  renderAll();
+  document.getElementById('ledgerCustomerSelect').value = c.id;
+  renderLedger();
+  showToast('ক্রেতা যোগ হয়েছে');
+}
+function addLedgerTransaction() {
+  const cid = Number(document.getElementById('ledgerCustomerSelect').value);
+  const c = state.customers.find(x => x.id === cid);
+  if (!c) return showToast('আগে একজন ক্রেতা নির্বাচন করুন', true);
+  const amount = Number(document.getElementById('txAmount').value);
+  if (!amount || amount <= 0) return showToast('সঠিক টাকা লিখুন', true);
+  const type = document.getElementById('txType').value;
+  const note = document.getElementById('txNote').value.trim() || (type === 'due' ? 'বাকি' : 'জমা');
+  c.txs.unshift({ id: Date.now(), date: Date.now(), type, amount, note });
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txNote').value = '';
+  saveState();
+  renderAll();
+  showToast('লেজার আপডেট হয়েছে');
+}
+function deleteTx(cid, tid) {
+  const c = state.customers.find(x => x.id === cid);
+  if (!c) return;
+  c.txs = c.txs.filter(t => t.id !== tid);
+  saveState();
+  renderAll();
+}
+function renderLedger() {
+  const sel = document.getElementById('ledgerCustomerSelect');
+  const prev = sel.value;
+  sel.innerHTML = state.customers.map(c => `<option value="${c.id}">${c.name}${c.phone ? ' (' + c.phone + ')' : ''}</option>`).join('') || '<option value="">কোনো ক্রেতা নেই</option>';
+  if (prev && state.customers.some(c => String(c.id) === prev)) sel.value = prev;
+  document.getElementById('customerDatalist').innerHTML = state.customers.map(c => `<option value="${c.name}">`).join('');
+
+  const c = state.customers.find(x => String(x.id) === sel.value);
+  const tbody = document.getElementById('ledgerBody');
+  if (!c) {
+    document.getElementById('ledgerCustName').textContent = '-';
+    document.getElementById('ledgerCustPhone').textContent = '-';
+    document.getElementById('ledgerCustBalance').textContent = '৳ 0';
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">কোনো ক্রেতা নির্বাচিত নেই</td></tr>';
+    return;
+  }
+  const bal = c.txs.reduce((a, t) => a + (t.type === 'due' ? t.amount : -t.amount), 0);
+  document.getElementById('ledgerCustName').textContent = c.name;
+  document.getElementById('ledgerCustPhone').textContent = c.phone || '-';
+  document.getElementById('ledgerCustBalance').textContent = '৳ ' + bal;
+  tbody.innerHTML = c.txs.map(t => `
+    <tr>
+      <td>${fmtDate(t.date)}</td>
+      <td>${t.note}</td>
+      <td>${t.type === 'due' ? 'বাকি' : 'জমা'}</td>
+      <td style="text-align:right;font-weight:700;color:${t.type === 'due' ? '#dc2626' : '#059669'};">৳ ${t.amount}</td>
+      <td class="no-print"><button class="btn btn-red-soft btn-sm" onclick="deleteTx(${c.id},${t.id})">×</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" class="empty">কোনো লেনদেন নেই</td></tr>';
+}
+function printLedgerPDF() {
+  safePrint('print-ledger', '@page { size: A4; margin: 10mm; }');
+}
+
+function renderDashboard() {
+  document.getElementById('dashDate').textContent = 'আজ: ' + fmtDate(Date.now());
+  document.getElementById('statProducts').textContent = state.products.length;
+  document.getElementById('statCustomers').textContent = state.customers.length;
+  const totalSales = state.memos.reduce((a, m) => a + m.total, 0);
+  const totalDue = state.customers.reduce((a, c) => a + c.txs.reduce((s, t) => s + (t.type === 'due' ? t.amount : -t.amount), 0), 0);
+  document.getElementById('statSales').textContent = '৳ ' + totalSales;
+  document.getElementById('statDue').textContent = '৳ ' + Math.max(0, totalDue);
+  document.getElementById('recentMemoBody').innerHTML = state.memos.slice(0, 10).map(m => `
+    <tr><td><b>${m.no}</b></td><td>${fmtDate(m.date)}</td><td>${m.customer}</td><td>৳ ${m.total}</td><td>৳ ${m.paid}</td><td style="color:#dc2626;font-weight:700;">৳ ${m.due}</td></tr>
+  `).join('') || '<tr><td colspan="6" class="empty">এখনো কোনো মেমো তৈরি হয়নি</td></tr>';
+}
+
+function downloadFile(name, content, type) {
+  const blob = new Blob([content], { type: type + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 1000);
+}
+function exportJSON() { downloadFile('products.json', JSON.stringify(state.products, null, 2), 'application/json'); }
+function exportCSV() {
+  const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = [['Name', 'Buy', 'Sell', 'Barcode'], ...state.products.map(p => [esc(p.name), p.buy, p.sell, esc(p.code)])];
+  downloadFile('products.csv', '\uFEFF' + rows.map(r => r.join(',')).join('\r\n'), 'text/csv');
+}
+function exportFullBackup() { downloadFile('saukheen_backup.json', JSON.stringify(state, null, 2), 'application/json'); showToast('ব্যাকআপ ডাউনলোড হয়েছে'); }
+
+function parseCsvLine(line) {
+  const out = [];
+  let cur = '', inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i+1] === '"') { cur += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (ch === ',' && !inQuotes) {
+      out.push(cur); cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+document.getElementById('importJsonFile').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const text = String(r.result || '').replace(/^\uFEFF/, '');
+      const data = JSON.parse(text);
+      if (Array.isArray(data)) {
+        state.products = data;
+        saveState(); renderAll();
+        showToast('JSON ইমপোর্ট সফল (' + data.length + 'টি পণ্য)');
+      } else if (data && Array.isArray(data.products)) {
+        state.products = data.products;
+        saveState(); renderAll();
+        showToast('JSON ইমপোর্ট সফল (' + data.products.length + 'টি পণ্য)');
+      } else {
+        showToast('ফাইলে পণ্যের তালিকা পাওয়া যায়নি', true);
+      }
+    } catch (err) {
+      showToast('সঠিক JSON ফাইল দিন', true);
+    }
+  };
+  r.readAsText(f, 'UTF-8');
+});
+
+document.getElementById('importCsvFile').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const text = String(r.result || '').replace(/^\uFEFF/, '');
+    const lines = text.split(/\r?\n/).slice(1).filter(l => l.trim().length > 0);
+    let added = 0;
+    lines.forEach(line => {
+      const [name, buy, sell, code] = parseCsvLine(line);
+      const cleanName = (name || '').trim();
+      if (cleanName) {
+        state.products.push({
+          id: Date.now() + Math.floor(Math.random() * 100000),
+          name: cleanName,
+          buy: Number(buy) || 0,
+          sell: Number(sell) || 0,
+          code: (code || '').trim() || getUniqueBarcode(),
+          photo: ''
+        });
+        added++;
+      }
+    });
+    saveState(); renderAll();
+    showToast('CSV ইমপোর্ট সফল (' + added + 'টি পণ্য)');
+  };
+  r.readAsText(f, 'UTF-8');
+});
+
+document.getElementById('importFullBackupFile').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const text = String(r.result || '').replace(/^\uFEFF/, '');
+      const data = JSON.parse(text);
+      if (data && Array.isArray(data.products)) {
+        state = Object.assign(state, data);
+        saveState(); applySettingsToUI(); renderAll();
+        showToast('ব্যাকআপ রিস্টোর সফল');
+      } else {
+        showToast('ভুল ব্যাকআপ ফাইল', true);
+      }
+    } catch (err) {
+      showToast('ভুল ব্যাকআপ ফাইল', true);
+    }
+  };
+  r.readAsText(f, 'UTF-8');
+});
+function clearAllData() {
+  if (!confirm('সতর্কতা! সব ডেটা মুছে যাবে। নিশ্চিত?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function renderAll() {
+  renderDashboard();
+  renderProducts();
+  renderMemoPreview();
+  renderLedger();
+  renderSticker();
+}
+
+loadState();
+applySettingsToUI();
+renderAll();
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
